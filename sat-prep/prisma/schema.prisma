@@ -1,0 +1,109 @@
+// Схема базы данных для тренажёра в стиле Bluebook/SAT
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  PROCTOR
+  ADMIN
+}
+
+enum SessionStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  FINISHED
+  EXPIRED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  role      Role     @default(STUDENT)
+  name      String?
+  createdAt DateTime @default(now())
+
+  // Если ученик привязан к конкретному проктору/учителю,
+  // код подтверждения старта теста уходит проктору, а не ученику.
+  proctorId String?
+  proctor   User?    @relation("ProctorStudents", fields: [proctorId], references: [id])
+  students  User[]   @relation("ProctorStudents")
+
+  otpCodes      OtpCode[]
+  testSessions  TestSession[]
+}
+
+model OtpCode {
+  id         String   @id @default(cuid())
+  code       String
+  purpose    String   // "LOGIN" | "START_TEST"
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  sessionId  String?  // привязка к конкретной тестовой сессии, если purpose = START_TEST
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, purpose])
+}
+
+model Test {
+  id        String     @id @default(cuid())
+  title     String
+  sections  Section[]
+  createdAt DateTime   @default(now())
+}
+
+model Section {
+  id            String     @id @default(cuid())
+  testId        String
+  test          Test       @relation(fields: [testId], references: [id])
+  title         String     // "Reading & Writing", "Math" и т.д.
+  order         Int
+  durationMin   Int
+  questions     Question[]
+}
+
+model Question {
+  id         String   @id @default(cuid())
+  sectionId  String
+  section    Section  @relation(fields: [sectionId], references: [id])
+  order      Int
+  text       String
+  options    Json     // [{ id: "A", text: "..." }, ...]
+  answerKey  String   // "A" | "B" | ...
+  answers    Answer[]
+}
+
+model TestSession {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  testId        String
+  status        SessionStatus @default(NOT_STARTED)
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  currentSectionIdx Int       @default(0)
+  score         Int?
+  answers       Answer[]
+  createdAt     DateTime      @default(now())
+}
+
+model Answer {
+  id            String       @id @default(cuid())
+  sessionId     String
+  session       TestSession  @relation(fields: [sessionId], references: [id])
+  questionId    String
+  question      Question     @relation(fields: [questionId], references: [id])
+  selectedKey   String?
+  flagged       Boolean      @default(false)
+  updatedAt     DateTime     @updatedAt
+
+  @@unique([sessionId, questionId])
+}
