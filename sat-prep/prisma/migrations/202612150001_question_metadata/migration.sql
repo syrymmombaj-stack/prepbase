@@ -1,0 +1,3 @@
+ALTER TABLE "Question" ADD COLUMN "difficulty" TEXT NOT NULL DEFAULT 'MEDIUM';
+ALTER TABLE "Question" ADD COLUMN "skill" TEXT;
+ALTER TABLE "Question" ADD COLUMN "explanation" TEXT;
