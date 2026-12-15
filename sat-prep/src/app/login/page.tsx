@@ -13,8 +13,8 @@ export default function LoginPage() {
 
   async function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
-    const normalizedEmail = email.replace(/\\s+/g, "").trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) { setError("Введите корректный email, например name@gmail.com."); setBusy(false); return; }
+    const normalizedEmail = email.replace(/\s+/g, "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(normalizedEmail)) { setError("Введите корректный email, например name@gmail.com."); setBusy(false); return; }
     try {
       const response = await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: normalizedEmail }) });
       const data = await response.json();
@@ -49,7 +49,7 @@ export default function LoginPage() {
         <p>{step === "email" ? "Enter your email and we’ll send you a one-time sign-in code. No password needed." : <>We sent a 6-digit code to <strong>{email}</strong>. Enter it below to continue.</>}</p>
         {step === "email" ? <form onSubmit={submitEmail}>
           <label className="field-label" htmlFor="email">Email address</label>
-          <input className="text-input" id="email" type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value.replace(/\\s/g, ""))} required />
+          <input className="text-input" id="email" type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value.replace(/\s/g, ""))} required />
           <button className="primary-btn" disabled={busy}>{busy ? "Sending code…" : "Continue with email →"}</button>
         </form> : <form onSubmit={submitCode}>
           <label className="field-label" htmlFor="code">6-digit verification code</label>
