@@ -38,6 +38,14 @@ const banks = [
 ];
 
 async function main() {
+  const invitedEmail = "syrymmk009@gmail.com";
+  await prisma.user.upsert({
+    where: { email: invitedEmail },
+    update: {},
+    create: { email: invitedEmail, role: "STUDENT" },
+  });
+  console.log("Ensured student account:", invitedEmail);
+
   for (const bank of banks) {
     const existing = await prisma.test.findFirst({ where: { title: bank.title } });
     if (existing) { console.log("Already seeded:", bank.title); continue; }
