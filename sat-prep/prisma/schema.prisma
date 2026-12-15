@@ -72,6 +72,9 @@ model Section {
 
 model Question {
   id         String   @id @default(cuid())
+  difficulty String   @default("MEDIUM") // EASY | MEDIUM | HARD
+  skill      String?
+  explanation String?
   sectionId  String
   section    Section  @relation(fields: [sectionId], references: [id])
   order      Int
