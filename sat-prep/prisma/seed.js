@@ -58,7 +58,8 @@ async function main() {
             order: 1,
             durationMin: bank.durationMin,
             questions: {
-              create: bank.questions.map(([difficulty, skill, text, a, b, c, d, answerKey, explanation]) => ({
+              create: bank.questions.map(([difficulty, skill, text, a, b, c, d, answerKey, explanation], index) => ({
+                order: index + 1,
                 difficulty, skill, text, options: choice(a,b,c,d), answerKey, explanation
               }))
             }
