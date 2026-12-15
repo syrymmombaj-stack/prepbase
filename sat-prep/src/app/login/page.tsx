@@ -14,7 +14,7 @@ export default function LoginPage() {
   async function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
     const normalizedEmail = email.replace(/\s+/g, "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(normalizedEmail)) { setError("Введите корректный email, например name@gmail.com."); setBusy(false); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) { setError("Введите корректный email, например name@gmail.com."); setBusy(false); return; }
     try {
       const response = await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: normalizedEmail }) });
       const data = await response.json();
