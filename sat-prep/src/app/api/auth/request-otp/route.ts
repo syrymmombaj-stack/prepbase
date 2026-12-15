@@ -27,11 +27,19 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  await sendMail({
-    to: user.email,
-    subject: "Код для входа",
-    text: otpEmailText(code, "LOGIN"),
-  });
+  try {
+    await sendMail({
+      to: user.email,
+      subject: "Код для входа",
+      text: otpEmailText(code, "LOGIN"),
+    });
+  } catch (error) {
+    console.error("OTP email delivery failed:", error);
+    return NextResponse.json(
+      { error: "Почта пока не настроена для отправки на этот адрес. Администратору нужно подтвердить домен отправителя в Resend." },
+      { status: 502 }
+    );
+  }
 
   return NextResponse.json({ ok: true });
 }
